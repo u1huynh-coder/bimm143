@@ -1,0 +1,44 @@
+---
+title: "Class 17: Population Scale Analysis"
+author: "Uyennhi Huynh"
+format: pdf
+---
+## Secion 4: Population Scale Analysis
+
+> **Q13** Read this file into R and determine the sample size for each genotype and their corresponding median expression levels for each of these genotypes.
+
+The sample size for each genotype is 108 for A/A, 232 for A/G, and 121 for G/G. Their corresponding media expression levels is A/a is around 31.2, A/G at 25, and G/G at 20 according to the boxplot and calculations below.
+
+```{r}
+expr <- read.table("rs8067378_ENSG00000172057.6.txt")
+head(expr)
+```
+```{r}
+nrow(expr)
+```
+```{r}
+table(expr$geno)
+```
+```{r}
+summary(expr)
+```
+
+```{r}
+library(ggplot2)
+```
+
+```{r}
+tapply(expr$exp, expr$geno, median)
+```
+
+
+>**Q14**  Generate a boxplot with a box per genotype, what could you infer from the relative 
+expression value between A/A and G/G displayed in this plot? Does the SNP effect the 
+expression of ORMDL3? 
+
+
+```{r}
+ggplot(expr) + aes(geno, exp, fill=geno) +
+geom_boxplot(notch=TRUE)
+```
+
