@@ -1,0 +1,274 @@
+---
+title: "Class 8 Mini-Project"
+author: "Uyennhi Huynh"
+format: pdf
+toc: true
+---
+
+## Preparing the Data
+
+```{r}
+# Save your input data file into your Project directory
+fna.data <- "WisconsinCancer.csv"
+
+# Complete the following code to input the data and store as wisc.df
+wisc.df <- read.csv(fna.data, row.names=1)
+
+head(wisc.df, 4)
+```
+
+Note that the first column here wisc.df\$diagnosis is a pathologist provided expert diagnosis. We will not be using this for our unsupervised analysis as it is essentially the “answer” to the question which cell samples are malignant or benign.
+
+To make sure we don’t accidentally include this in our analysis, let’s create a new data.frame that omits this first column:
+
+```{r}
+# We can use -1 here to remove the first column
+wisc.data <- wisc.df[,-1]
+```
+
+Finally, setup a separate new vector called diagnosis that contains the data from the diagnosis column of the original dataset. We will store this as a factor (useful for plotting) and use this later to check our results.
+
+```{r}
+diagnosis <- wisc.df$diagnosis
+```
+
+> **Q1.** How many observations are in this dataset?
+
+```{r}
+nrow(wisc.data)
+```
+
+There are 569 observations in the dataset.
+
+> **Q2.** How many of the observations have a malignant diagnosis?
+
+```{r}
+table(diagnosis)
+```
+
+There are 212 observations that have a malignant diagnosis.
+
+> **Q3.** How many variables/features in the data are suffixed with \_mean?
+
+```{r}
+colnames(wisc.data)
+```
+
+There are 10 variables/features in the data that are suffixed with \_mean.
+
+## Princicpal Component Analysis
+
+The next step in your analysis is to perform principal component analysis (PCA) on wisc.data.
+
+It is important to check if the data need to be scaled before performing PCA. Recall two common reasons for scaling data include:
+
+```{r}
+# Check column means and standard deviations
+colMeans(wisc.data)
+
+apply(wisc.data,2,sd)
+```
+
+```{r}
+# Perform PCA on wisc.data by completing the following code
+wisc.pr <- prcomp(wisc.data)
+```
+
+Inspect a summary of the results with the summary() function.
+
+```{r}
+# Look at summary of results
+summary(wisc.pr)
+```
+
+> **Q4.** From your results, what proportion of the original variance is captured by the first principal component (PC1)?
+
+```{r}
+# Perform PCA on wisc.data
+wisc.pr <- prcomp(wisc.data, scale = TRUE)
+
+# Inspect a summary of the results
+summary(wisc.pr)
+```
+
+The proportion of the original variance is 0.4427.
+
+> **Q5.** How many principal components (PCs) are required to describe at least 70% of the original variance in the data?
+
+```{r}
+
+# Proportion of variance per component
+prop_var <- wisc.pr$sdev^2 / sum(wisc.pr$sdev^2)
+
+# Cumulative proportion
+cum_var <- cumsum(prop_var)
+
+# Number of PCs needed for at least 70% variance
+n_pc_70 <- sum(cum_var < 0.70) + 1
+n_pc_70
+```
+
+There are 3 PCs that are required to describe at least 70
+
+> **Q6.** How many principal components (PCs) are required to describe at least 90% of the original variance in the data?
+
+```{r}
+prop_var <- wisc.pr$sdev^2 / sum(wisc.pr$sdev^2)
+
+cum_var <- cumsum(prop_var)
+
+n_pc_70 <- sum(cum_var < 0.90) + 1
+n_pc_70
+```
+
+There are 7 PCs that are to describe at least 90% of the original variance in the data.
+
+## Interpreting PCA results
+
+Now you will use some visualizations to better understand your PCA model. A common visualization for PCA results is the so-called biplot.
+
+However, you will often run into some common challenges with using biplots on real-world data containing a non-trivial number of observations and variables. Here we will need to look at some alternative visualizations. You are encouraged to experiment with additional visualizations before moving on to the next section.
+
+> **Q7.** What stands out to you about this plot? Is it easy or difficult to understand? Why?
+
+```{r}
+biplot(wisc.pr)
+```
+
+This is a difficult plot to understand because there are so many complex data points that overwhelms the display. The variables are not easily interpreted.
+
+> **Q8.** Generate a similar plot for principal components 1 and 3. What do you notice about these plots?
+
+```{r}
+
+library(ggplot2)
+
+ggplot(wisc.pr$x) +
+  aes(PC1, PC2, col=as.factor(diagnosis)) +
+  geom_point()
+```
+
+I noticed that this plot is a lot easier to understand since the diagnosis variables are color coded, so you can identify certain patterns in each group. It seems like those who are diagnosed as benign have a higher average PC1 value compared to malignant.
+
+## Variance explained
+
+```{r}
+# Calculate variance of each component
+pr.var <- wisc.pr$sdev^2
+head(pr.var)
+```
+
+## Communicating PCA results
+
+> Q9. For the first principal component, what is the component of the loading vector (i.e. wisc.pr\$rotation\[,1\]) for the feature concave.points_mean? This tells us how much this original feature contributes to the first PC. Are there any features with larger contributions than this one?
+
+```{r}
+wisc.pr$rotation["concave.points_mean", 1]
+
+head(sort(abs(wisc.pr$rotation[,1]), decreasing=TRUE))
+
+```
+
+The first component of the loading vector is -0.2608538. There are other features such as concavity_mean, concave.points_worst, compactness_mean, etc.
+
+## Hierarchical clustering
+
+```{r}
+# Scale the wisc.data data using the "scale()" function
+data.scaled <- scale(wisc.data)
+```
+
+```{r}
+data.dist <- dist(data.scaled)
+```
+
+```{r}
+wisc.hclust <- hclust(data.dist, method = "complete", members = NULL)
+```
+
+## Results of hierarchical clustering
+
+> **Q10.** Using the plot() and abline() functions, what is the height at which the clustering model has 4 clusters?
+
+```{r}
+plot(wisc.hclust)
+abline(h = 19, col = "red", lty = 2)
+
+```
+
+At approximately the height of 19 is where there are 4 clusters.
+
+## Using Difference Methods
+
+>**Q12.** Which method gives your favorite results for the same data.dist dataset? Explain your reasoning.
+
+```{r}
+hc_single   <- hclust(data.dist, method = "single")
+hc_complete <- hclust(data.dist, method = "complete")
+hc_average  <- hclust(data.dist, method = "average")
+wisc.pr.hclust     <- hclust(data.dist, method = "ward.D2")
+
+par(mfrow=c(1,1))
+plot(hc_single,   main = "single")
+plot(hc_complete, main = "complete")
+plot(hc_average,  main = "average")
+plot(wisc.pr.hclust,     main = "ward.D2")
+```
+
+I like ward.D2 because it is easier to break down and identify which clusters are at which divergence point. The other 3 plot methods have clustered divergence points that is harder to find where > specific points start to break apart.
+
+```{r}
+grps <- cutree(wisc.pr.hclust, k=2)
+table(grps)
+```
+```{r}
+ggplot(wisc.pr$x) +
+  aes(PC1, PC2) +
+  geom_point(col=grps)
+```
+```{r}
+wisc.pr.hclust <- hclust(dist(wisc.pr$x[, 1:7]), method = "ward.D2")
+
+wisc.pr.hclust.clusters <- cutree(wisc.pr.hclust, k = 2)
+
+```
+
+
+## Combining Methods
+
+>**Q13.** How well does the newly created hclust model with two clusters separate out the two “M” and “B” diagnoses?
+
+```{r}
+# Compare to actual diagnoses
+table(wisc.pr.hclust.clusters, diagnosis)
+```
+I think this table separates the M and B diagnoses well since we see that there is a big difference in cluster density between cluster 1 and cluster 2 since more of B diagnosis are in cluster 2 while most of M diagnosis are in cluster 1.
+
+>**Q14.** How well do the hierarchical clustering models you created in the previous sections (i.e. without first doing PCA) do in terms of separating the diagnoses? Again, use the table() function to compare the output of each model (wisc.hclust.clusters and wisc.pr.hclust.clusters) with the vector containing the actual diagnoses.
+
+```{r}
+wisc.hclust.clusters <- cutree(wisc.hclust, k = 4)
+table(wisc.hclust.clusters, diagnosis)
+```
+Compared to the previous model to this one, it creates a more verified justification that most of the data points are mainly split between two clusters, clusters 1 and 3. This table have more coverage of the data points. 
+
+
+
+## Prediction
+
+```{r}
+#url <- "new_samples.csv"
+url <- "https://tinyurl.com/new-samples-CSV"
+new <- read.csv(url)
+npc <- predict(wisc.pr, newdata=new)
+```
+
+```{r}
+plot(wisc.pr$x[,1:2], col=grps)
+points(npc[,1], npc[,2], col="blue", pch=16, cex=3)
+text(npc[,1], npc[,2], c(1,2), col="white")
+```
+
+>**Q.16.** Which of these new patients should we prioritize for follow up based on your results?
+
+The data points that are marked red represents the M diagnosis, meaning that since patient 1 is in the red density cluster patient 1 should be prioritized since they are more likely to be diagnosed at malignant.
