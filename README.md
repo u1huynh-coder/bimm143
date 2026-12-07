@@ -14,4 +14,4 @@ My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F2
 - Class 14: [Hands-on with Git and GitHub](https://u1huynh-coder.github.io/bimm143/class14/class14.html)
 - Class 15: [Essential UNIX for bioinformatics](https://u1huynh-coder.github.io/bimm143/lab15/lab15%28aws%29.html)
 - Class 17: [Genome informatics and high throughput sequencing](https://u1huynh-coder.github.io/bimm143/class17/class17.html)
-- Class 19: [Investigating pertussis resurgence mini-project]()
+- Class 19: [Investigating pertussis resurgence mini-project](https://u1huynh-coder.github.io/bimm143/class19/lab19.html)
