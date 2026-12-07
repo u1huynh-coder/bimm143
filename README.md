@@ -1,4 +1,4 @@
-# bimm143
+# BIMM143
 My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F26/)
 
 - Class 04: [Introduction to R](https://u1huynh-coder.github.io/bimm143/class04/class04.html)
