@@ -11,7 +11,7 @@ My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F2
 - Class 11: [Structural Bioinformatics pt 2](https://u1huynh-coder.github.io/bimm143/Class11/class11.html)
 - Class 12: [Transcriptomics, RNA-Seq mini project](https://u1huynh-coder.github.io/bimm143/class12/class12.html)
 - Class 13: [RNA-Seq mini project](https://u1huynh-coder.github.io/bimm143/Class%2013.pdf)
-- Class 14: [Hands-on with Git and GitHub]()
+- Class 14: [Hands-on with Git and GitHub](https://u1huynh-coder.github.io/bimm143/class14/class14.html)
 - Class 15: [Essential UNIX for bioinformatics]()
 - Class 16: [Analyzing sequencing data in the cloud]()
 - Class 17: [Genome informatics and high throughput sequencing]()
