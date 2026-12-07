@@ -1,7 +1,7 @@
 # bimm143
 My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F26/)
 
-- Class 04: [Introduction to R](class04.html)
+- Class 04: [Introduction to R](https://github.com/u1huynh-coder/bimm143/blob/main/class04/class04.html)
 - Class 05: [Data Viz with ggplot]()
 - Class 06: [R functions]()
 - Class 07: [Introduction to machine learning for Bioinformatics 1]()
